@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BoLaAnhhHaoo</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#080808;--surface:#111;--card:#161616;--border:#2a0000;
+  --red:#cc0000;--red-hot:#ff2222;--red-dim:#7a0000;
+  --text:#e8e8e8;--muted:#666;--green:#33cc66;
+  --sidebar-w:260px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden;}
+
+/* ═══ LOGIN ═══ */
+#login-screen{
+  position:fixed;inset:0;z-index:999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.login-card{
+  width:100%;max-width:380px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-top:3px solid var(--red);
+  border-radius:14px;
+  padding:40px 36px;
+  box-shadow:0 8px 48px #cc000022;
+}
+.login-logo{
+  width:52px;height:52px;background:var(--red);border-radius:12px;
+  display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;
+  box-shadow:0 0 20px #cc000055;margin:0 auto 20px;
+}
+.login-title{text-align:center;font-size:22px;font-weight:800;margin-bottom:4px;}
+.login-sub{text-align:center;font-size:12px;color:var(--muted);margin-bottom:30px;}
+.form-label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:6px;}
+.form-input{
+  width:100%;padding:11px 14px;border-radius:8px;
+  background:#0d0d0d;border:1px solid var(--border);
+  color:var(--text);font-size:14px;outline:none;
+  transition:border-color .2s;margin-bottom:16px;
+}
+.form-input:focus{border-color:var(--red);}
+.login-btn{
+  width:100%;padding:12px;border-radius:8px;
+  background:var(--red);border:none;color:#fff;
+  font-size:14px;font-weight:700;letter-spacing:.05em;
+  cursor:pointer;transition:background .18s,box-shadow .18s;
+  margin-top:4px;
+}
+.login-btn:hover{background:var(--red-hot);box-shadow:0 0 20px #cc000066;}
+.login-error{
+  background:#1e0000;border:1px solid var(--red-dim);
+  border-radius:7px;padding:10px 14px;
+  font-size:12px;color:var(--red-hot);margin-bottom:14px;
+  display:none;
+}
+.login-error.show{display:block;}
+
+/* ═══ APP ═══ */
+#app{display:none;}
+#overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.65);
+  backdrop-filter:blur(3px);opacity:0;pointer-events:none;
+  transition:opacity .3s;z-index:100;
+}
+#overlay.open{opacity:1;pointer-events:all;}
+
+/* ─ SIDEBAR ─ */
+#sidebar{
+  position:fixed;top:0;left:0;width:var(--sidebar-w);height:100%;
+  background:var(--surface);border-right:1px solid var(--border);
+  transform:translateX(-100%);
+  transition:transform .32s cubic-bezier(.22,1,.36,1);
+  z-index:200;display:flex;flex-direction:column;
+}
+#sidebar.open{transform:translateX(0);}
+.sidebar-header{
+  padding:20px 18px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+}
+.sidebar-logo{
+  width:36px;height:36px;background:var(--red);border-radius:8px;
+  display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;
+  box-shadow:0 0 14px #cc000066;flex-shrink:0;
+}
+.sidebar-user-name{font-size:14px;font-weight:700;}
+.sidebar-user-role{
+  font-size:10px;letter-spacing:.07em;text-transform:uppercase;margin-top:2px;
+}
+.sidebar-user-role.admin{color:var(--red-hot);}
+.sidebar-user-role.member{color:var(--muted);}
+.sidebar-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;}
+.sidebar-link{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 13px;border-radius:8px;font-size:13px;font-weight:500;
+  color:var(--muted);cursor:pointer;border:1px solid transparent;
+  transition:background .18s,color .18s;user-select:none;
+}
+.sidebar-link:hover{background:#1e0000;color:var(--text);border-color:var(--border);}
+.sidebar-link.active{background:#1e0000;color:var(--red-hot);border-color:var(--red-dim);box-shadow:inset 3px 0 0 var(--red);}
+.sidebar-link .icon{font-size:16px;width:20px;text-align:center;}
+.sidebar-divider{height:1px;background:var(--border);margin:8px 10px;}
+.sidebar-section-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--red-dim);padding:6px 13px 2px;font-weight:700;}
+.sidebar-footer{
+  padding:14px 18px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sidebar-footer-name{font-size:12px;color:var(--muted);}
+.logout-btn{
+  padding:5px 12px;border-radius:6px;background:#1e0000;
+  border:1px solid var(--red-dim);color:var(--red-hot);
+  font-size:11px;font-weight:700;cursor:pointer;
+  transition:background .18s;
+}
+.logout-btn:hover{background:#2a0000;}
+
+/* ─ TOPBAR ─ */
+#topbar{
+  position:sticky;top:0;height:56px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 18px;gap:14px;
+  z-index:50;box-shadow:0 2px 20px #00000066;
+}
+#hamburger{
+  width:38px;height:38px;background:none;border:1px solid var(--border);
+  border-radius:8px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  transition:border-color .2s,background .2s;flex-shrink:0;
+}
+#hamburger:hover{border-color:var(--red);background:#1e0000;}
+#hamburger span{display:block;width:17px;height:2px;background:var(--text);border-radius:2px;transition:transform .3s,opacity .3s,width .3s;}
+#hamburger.active span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+#hamburger.active span:nth-child(2){opacity:0;width:0;}
+#hamburger.active span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+.topbar-brand{font-size:16px;font-weight:800;letter-spacing:.06em;}
+.topbar-brand em{color:var(--red);font-style:normal;}
+.topbar-spacer{flex:1;}
+.notif-btn{
+  position:relative;width:36px;height:36px;border-radius:8px;
+  background:none;border:1px solid var(--border);
+  cursor:pointer;display:grid;place-items:center;font-size:16px;
+  transition:border-color .2s,background .2s;
+}
+.notif-btn:hover{border-color:var(--red);background:#1e0000;}
+.notif-badge{
+  position:absolute;top:-5px;right:-5px;
+  min-width:18px;height:18px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  display:grid;place-items:center;padding:0 4px;
+  box-shadow:0 0 8px #cc000099;
+}
+.notif-badge.hidden{display:none;}
+.topbar-status{
+  padding:4px 11px;border-radius:20px;
+  background:#1e0000;border:1px solid var(--red-dim);
+  font-size:11px;font-weight:600;color:var(--red-hot);letter-spacing:.04em;
+}
+
+/* ─ CONTENT ─ */
+#content{padding:28px 26px;max-width:940px;}
+.tab-panel{display:none;animation:fadeUp .28s ease;}
+.tab-panel.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─ HOME ─ */
+.hero-banner{
+  background:linear-gradient(135deg,#1a0000 0%,#0a0a0a 60%);
+  border:1px solid var(--border);border-left:4px solid var(--red);
+  border-radius:12px;padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;
+}
+.hero-banner::before{
+  content:'';position:absolute;top:-30px;right:-30px;
+  width:140px;height:140px;
+  background:radial-gradient(circle,#cc000033 0%,transparent 70%);
+  border-radius:50%;
+}
+.hero-eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:10px;}
+.hero-title{font-size:24px;font-weight:900;line-height:1.25;margin-bottom:8px;}
+.hero-title em{color:var(--red-hot);font-style:normal;}
+.hero-sub{font-size:13px;color:var(--muted);max-width:420px;line-height:1.6;}
+.section-title{
+  font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--muted);margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.section-title-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;}
+.section-title-row .section-title{margin-bottom:0;flex:1;}
+
+/* Notification cards */
+.notif-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:9px;padding:15px 18px;margin-bottom:10px;
+  display:flex;gap:14px;align-items:flex-start;
+  transition:border-color .2s;
+}
+.notif-card.unread{border-left:3px solid var(--red);}
+.notif-card:hover{border-color:var(--red-dim);}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);margin-top:5px;flex-shrink:0;}
+.notif-dot.read{background:var(--muted);box-shadow:none;}
+.notif-body{flex:1;}
+.notif-title{font-size:13px;font-weight:700;margin-bottom:4px;}
+.notif-msg{font-size:12px;color:var(--muted);line-height:1.5;}
+.notif-meta{font-size:10px;color:var(--red-dim);margin-top:6px;}
+.empty-state{
+  text-align:center;padding:48px 20px;color:var(--muted);
+  background:var(--card);border:1px dashed var(--border);border-radius:10px;
+}
+.empty-state .emoji{font-size:32px;margin-bottom:10px;}
+.empty-state p{font-size:13px;}
+
+/* ─ INFO ─ */
+.info-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:22px 24px;margin-bottom:14px;
+}
+.info-card h3{font-size:14px;font-weight:700;color:var(--red-hot);margin-bottom:10px;}
+.info-card p{font-size:12px;color:var(--muted);line-height:1.7;}
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.tag{padding:3px 10px;border-radius:20px;background:#1e0000;border:1px solid var(--red-dim);font-size:10px;color:var(--red-hot);}
+.ver-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:12px;}
+.ver-row:last-child{border-bottom:none;}
+.ver-row .k{color:var(--muted);}
+.ver-row .v{font-weight:600;}
+.ver-row .v.g{color:var(--green);}
+
+/* ─ ADMIN PANEL ─ */
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px;}
+@media(max-width:640px){.admin-grid{grid-template-columns:1fr;}}
+.admin-section{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:20px 22px;
+}
+.admin-section h3{
+  font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--red);margin-bottom:16px;
+  display:flex;align-items:center;gap:8px;
+}
+.admin-section h3::after{content:'';flex:1;height:1px;background:var(--border);}
+.inp{
+  width:100%;padding:10px 13px;border-radius:7px;
+  background:#0d0d0d;border:1px solid var(--border);
+  color:var(--text);font-size:13px;outline:none;
+  transition:border-color .2s;margin-bottom:10px;
+  font-family:inherit;
+}
+.inp:focus{border-color:var(--red);}
+textarea.inp{resize:vertical;min-height:90px;}
+.btn-red{
+  padding:9px 20px;border-radius:7px;background:var(--red);
+  border:none;color:#fff;font-size:12px;font-weight:700;
+  cursor:pointer;letter-spacing:.04em;
+  transition:background .18s,box-shadow .18s;
+}
+.btn-red:hover{background:var(--red-hot);box-shadow:0 0 16px #cc000066;}
+.btn-outline{
+  padding:5px 10px;border-radius:6px;background:transparent;
+  border:1px solid var(--red-dim);color:var(--red-hot);
+  font-size:10px;font-weight:700;cursor:pointer;
+  transition:background .18s;white-space:nowrap;
+}
+.btn-outline:hover{background:#1e0000;}
+.btn-outline.revoke{border-color:#cc000088;color:#ff6666;}
+.btn-outline.revoke:hover{background:#2a0000;}
+.action-cell{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.table-wrap{width:100%;overflow-x:auto;}
+.member-table{width:100%;min-width:520px;border-collapse:collapse;table-layout:fixed;}
+.member-table th{
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--muted);
+  padding:6px 8px;border-bottom:1px solid var(--border);
+  text-align:left;
+}
+.member-table td{
+  padding:10px 8px;border-bottom:1px solid #1a1a1a;
+  font-size:12px;vertical-align:middle;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.member-table th:last-child, .member-table td:last-child{width:150px;}
+.member-table tr:last-child td{border-bottom:none;}
+.role-badge{
+  display:inline-block;padding:2px 10px;border-radius:12px;
+  font-size:10px;font-weight:700;letter-spacing:.05em;white-space:nowrap;
+}
+.role-badge.admin{background:#1e0000;color:var(--red-hot);border:1px solid var(--red-dim);}
+.role-badge.member{background:#1a1a1a;color:var(--muted);border:1px solid #2a2a2a;}
+.notif-sent-list{margin-top:14px;display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;}
+.notif-sent-item{background:#0d0d0d;border:1px solid var(--border);border-radius:7px;padding:10px 13px;}
+.notif-sent-item .t{font-size:12px;font-weight:700;margin-bottom:2px;}
+.notif-sent-item .m{font-size:11px;color:var(--muted);}
+.notif-sent-item .ts{font-size:10px;color:var(--red-dim);margin-top:4px;}
+.success-toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:#0d2a0d;border:1px solid #33cc6666;border-radius:9px;
+  padding:12px 20px;font-size:13px;color:var(--green);
+  box-shadow:0 4px 20px #00000066;
+  transform:translateY(80px);opacity:0;transition:transform .3s,opacity .3s;
+  pointer-events:none;max-width:80vw;
+}
+.success-toast.show{transform:translateY(0);opacity:1;}
+
+/* ─ DOWNLOAD FILE ─ */
+.file-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:16px 18px;margin-bottom:10px;
+  display:flex;gap:14px;align-items:flex-start;
+  transition:border-color .2s;
+}
+.file-card:hover{border-color:var(--red-dim);}
+.file-icon{
+  width:38px;height:38px;border-radius:8px;flex-shrink:0;
+  background:#1e0000;border:1px solid var(--red-dim);
+  display:grid;place-items:center;font-size:17px;
+}
+.file-body{flex:1;min-width:0;}
+.file-name{font-size:13px;font-weight:700;margin-bottom:3px;word-break:break-word;}
+.file-desc{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:6px;word-break:break-word;}
+.file-meta{font-size:10px;color:var(--red-dim);display:flex;flex-wrap:wrap;gap:10px;}
+.file-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;align-items:stretch;}
+.file-open-btn{
+  padding:7px 14px;border-radius:6px;background:var(--red);
+  border:none;color:#fff;font-size:11px;font-weight:700;
+  cursor:pointer;text-decoration:none;text-align:center;white-space:nowrap;
+  transition:background .18s;
+}
+.file-open-btn:hover{background:var(--red-hot);}
+.file-del-btn{
+  padding:6px 14px;border-radius:6px;background:transparent;
+  border:1px solid #cc000088;color:#ff6666;font-size:11px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:background .18s;
+}
+.file-del-btn:hover{background:#2a0000;}
+.add-file-btn{
+  padding:9px 18px;border-radius:7px;background:var(--red);
+  border:none;color:#fff;font-size:12px;font-weight:700;
+  cursor:pointer;letter-spacing:.03em;white-space:nowrap;
+  transition:background .18s,box-shadow .18s;
+}
+.add-file-btn:hover{background:var(--red-hot);box-shadow:0 0 16px #cc000066;}
+
+/* ─ MODAL BANNER ─ */
+#modal-overlay{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+#modal-overlay.open{display:flex;}
+.modal-card{
+  width:100%;max-width:420px;
+  background:var(--surface);border:1px solid var(--border);
+  border-top:3px solid var(--red);border-radius:14px;
+  padding:28px 26px;box-shadow:0 8px 48px #cc000033;
+  animation:modalIn .25s ease;
+  max-height:90vh;overflow-y:auto;
+}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98);}to{opacity:1;transform:translateY(0) scale(1);}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.modal-title{font-size:17px;font-weight:800;color:var(--text);}
+.modal-close{
+  width:30px;height:30px;border-radius:7px;background:none;
+  border:1px solid var(--border);color:var(--muted);font-size:15px;
+  cursor:pointer;transition:border-color .2s,color .2s;
+}
+.modal-close:hover{border-color:var(--red);color:var(--red-hot);}
+.anon-toggle-btn{
+  width:100%;padding:11px 14px;border-radius:8px;
+  background:#0d0d0d;border:1px solid var(--border);
+  color:var(--muted);font-size:13px;font-weight:600;text-align:left;
+  cursor:pointer;margin-bottom:16px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.anon-toggle-btn:hover{border-color:var(--red-dim);}
+.anon-toggle-btn .pill{
+  padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;
+  background:#1a1a1a;color:var(--muted);letter-spacing:.04em;
+}
+.anon-toggle-btn.active{border-color:var(--red);color:var(--text);background:#1a0000;}
+.anon-toggle-btn.active .pill{background:var(--red);color:#fff;}
+
+@media(max-width:480px){
+  #content{padding:18px 14px;}
+  .hero-title{font-size:20px;}
+  .login-card{padding:30px 22px;}
+  .admin-section{padding:16px 16px;}
+  .file-card{flex-direction:column;}
+  .file-actions{flex-direction:row;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ TOAST ══ -->
+<div class="success-toast" id="toast"></div>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">R</div>
+    <div class="login-title">BoLaAnhhHaoo</div>
+    <div class="login-sub">Đăng nhập để tiếp tục</div>
+
+    <div class="login-error" id="login-error">Tên đăng nhập hoặc mật khẩu không đúng!</div>
+
+    <label class="form-label">Tên đăng nhập</label>
+    <input class="form-input" id="inp-user" type="text" placeholder="Nhập username..." autocomplete="username"/>
+
+    <label class="form-label">Mật khẩu</label>
+    <input class="form-input" id="inp-pass" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password"/>
+
+    <button class="login-btn" onclick="doLogin()">Đăng nhập</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <div id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">R</div>
+      <div>
+        <div class="sidebar-user-name" id="sb-username">—</div>
+        <div class="sidebar-user-role" id="sb-role">—</div>
+      </div>
+    </div>
+    <div class="sidebar-nav" id="sidebar-nav">
+      <!-- rendered by JS -->
+    </div>
+    <div class="sidebar-footer">
+      <span class="sidebar-footer-name" id="sb-footer-name"></span>
+      <button class="logout-btn" onclick="doLogout()">Đăng xuất</button>
+    </div>
+  </nav>
+
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <button id="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+    <div class="topbar-brand">Chiến Binh<em>Telegram</em></div>
+    <div class="topbar-spacer"></div>
+    <button class="notif-btn" onclick="switchTab('home')" title="Thông báo">
+      🔔<span class="notif-badge hidden" id="notif-badge">0</span>
+    </button>
+    <div class="topbar-status" id="topbar-status">● ONLINE</div>
+  </header>
+
+  <!-- CONTENT -->
+  <main id="content">
+
+    <!-- HOME -->
+    <section class="tab-panel" id="tab-home">
+      <div class="hero-banner">
+        <div class="hero-eyebrow">Dashboard · Tổng quan</div>
+        <div class="hero-title">Chào mừng, <em id="welcome-name">User</em>!</div>
+        <div class="hero-sub">Đây là bảng điều khiển chính của bạn.</div>
+      </div>
+      <div class="section-title">Thông báo từ Admin</div>
+      <div id="notif-list">
+        <div class="empty-state"><div class="emoji">📭</div><p>Chưa có thông báo nào.</p></div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD FILE -->
+    <section class="tab-panel" id="tab-download">
+      <div class="section-title-row">
+        <div class="section-title">Kho File</div>
+        <button class="add-file-btn" onclick="openFileModal()">+ Thêm File</button>
+      </div>
+      <div id="file-list">
+        <div class="empty-state"><div class="emoji">📁</div><p>Chưa có file nào được chia sẻ.</p></div>
+      </div>
+    </section>
+
+    <!-- INFO -->
+    <section class="tab-panel" id="tab-info">
+      <div class="info-card">
+        <h3>Giới thiệu</h3>
+        <p>BoLaAnhhHaoo | Web Thuộc Quyền Sở Hữu Của AnhhHaoo Dz Cte Phô Mai Que</p>
+        <div class="tag-list"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">Vanilla JS</span><span class="tag">Responsive</span></div>
+      </div>
+      <div class="info-card">
+        <h3>Phiên bản</h3>
+        <div class="ver-row"><span class="k">Phiên bản</span><span class="v">3.0.0</span></div>
+        <div class="ver-row"><span class="k">Ngày phát hành</span><span class="v">31 / 07 / 2026</span></div>
+        <div class="ver-row"><span class="k">Trạng thái</span><span class="v g">● Ổn định</span></div>
+        <div class="ver-row"><span class="k">Tác giả</span><span class="v">Tuất × Claude</span></div>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section class="tab-panel" id="tab-admin">
+      <div class="admin-grid">
+
+        <!-- Gửi thông báo -->
+        <div class="admin-section" style="grid-column:1/-1;">
+          <h3>📢 Gửi thông báo</h3>
+          <input class="inp" id="notif-title-inp" placeholder="Tiêu đề thông báo..."/>
+          <textarea class="inp" id="notif-msg-inp" placeholder="Nội dung thông báo gửi đến tất cả member..."></textarea>
+          <button class="btn-red" onclick="sendNotification()">Gửi thông báo</button>
+          <div class="notif-sent-list" id="sent-list">
+            <div style="font-size:11px;color:var(--muted);text-align:center;padding:10px;">Chưa có thông báo nào được gửi.</div>
+          </div>
+        </div>
+
+        <!-- Quản lý thành viên -->
+        <div class="admin-section" style="grid-column:1/-1;">
+          <h3>👥 Quản lý thành viên</h3>
+          <div class="table-wrap">
+          <table class="member-table" id="member-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Username</th>
+                <th>Ngày tham gia</th>
+                <th>Quyền</th>
+                <th>Hành động</th>
+              </tr>
+            </thead>
+            <tbody id="member-tbody">
+            </tbody>
+          </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ══ MODAL: THÊM FILE ══ -->
+<div id="modal-overlay" onclick="if(event.target===this) closeFileModal()">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">Thêm File</div>
+      <button class="modal-close" onclick="closeFileModal()">✕</button>
+    </div>
+
+    <label class="form-label">Nhập Tên File</label>
+    <input class="form-input" id="file-name-inp" type="text" placeholder="VD: Tool.zip"/>
+
+    <label class="form-label">Nhập Miêu Tả</label>
+    <input class="form-input" id="file-desc-inp" type="text" placeholder="Mô tả ngắn gọn về file..."/>
+
+    <button type="button" class="anon-toggle-btn" id="anon-toggle-btn" onclick="toggleAnon()">
+      Ẩn Danh Người Share File?
+      <span class="pill" id="anon-pill">Không</span>
+    </button>
+
+    <label class="form-label">Nhập Link File</label>
+    <input class="form-input" id="file-link-inp" type="url" placeholder="https://..."/>
+
+    <button class="login-btn" style="margin-top:6px;" onclick="confirmAddFile()">Xác Nhận Thêm File</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// STORAGE WRAPPER (an toàn, có fallback nếu window.storage không khả dụng)
+// ══════════════════════════════
+const _memoryStore = {};
+function _storageReady() {
+  return typeof window !== 'undefined' && window.storage &&
+         typeof window.storage.get === 'function' &&
+         typeof window.storage.set === 'function';
+}
+async function storeGet(key, shared) {
+  if (_storageReady()) {
+    return await window.storage.get(key, shared);
+  }
+  const k = (shared ? 's:' : 'p:') + key;
+  if (Object.prototype.hasOwnProperty.call(_memoryStore, k)) {
+    return { key, value: _memoryStore[k], shared };
+  }
+  throw new Error('not found');
+}
+async function storeSet(key, value, shared) {
+  if (_storageReady()) {
+    try { return await window.storage.set(key, value, shared); }
+    catch (e) { console.error('storage.set lỗi:', e); return null; }
+  }
+  const k = (shared ? 's:' : 'p:') + key;
+  _memoryStore[k] = value;
+  return { key, value, shared };
+}
+async function storeDelete(key, shared) {
+  if (_storageReady()) {
+    try { return await window.storage.delete(key, shared); }
+    catch (e) { return null; }
+  }
+  const k = (shared ? 's:' : 'p:') + key;
+  delete _memoryStore[k];
+  return { key, deleted: true, shared };
+}
+
+// ══════════════════════════════
+// STATE
+// ══════════════════════════════
+const DEFAULT_ACCOUNTS = [
+  {id:36, username:'BoLaAnhhHaoo', password:'H.36', role:'admin', joinDate:'01/07/2026'},
+];
+
+let accounts      = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+let notifications = []; // {id, title, msg, time}
+let files         = []; // {id, name, desc, link, anonymous, uploader, date}
+let readIds = new Set();
+let currentUser = null;
+let currentTab  = 'home';
+let anonMode = false;
+
+// ══════════════════════════════
+// LOAD / SAVE
+// ══════════════════════════════
+async function loadAccounts() {
+  try {
+    const res = await storeGet('accounts', true);
+    if (res && res.value) { accounts = JSON.parse(res.value); return; }
+  } catch (e) { /* chưa có -> seed mặc định */ }
+  await saveAccounts();
+}
+async function saveAccounts() {
+  await storeSet('accounts', JSON.stringify(accounts), true);
+}
+
+async function loadNotifications() {
+  try {
+    const res = await storeGet('notifications', true);
+    notifications = (res && res.value) ? JSON.parse(res.value) : [];
+  } catch (e) { notifications = []; }
+}
+async function saveNotifications() {
+  await storeSet('notifications', JSON.stringify(notifications), true);
+}
+
+async function loadFiles() {
+  try {
+    const res = await storeGet('files', true);
+    files = (res && res.value) ? JSON.parse(res.value) : [];
+  } catch (e) { files = []; }
+}
+async function saveFiles() {
+  await storeSet('files', JSON.stringify(files), true);
+}
+
+async function loadReadIds(username) {
+  try {
+    const res = await storeGet('read:' + username, false);
+    readIds = (res && res.value) ? new Set(JSON.parse(res.value)) : new Set();
+  } catch (e) { readIds = new Set(); }
+}
+async function saveReadIds() {
+  if (!currentUser) return;
+  await storeSet('read:' + currentUser.username, JSON.stringify([...readIds]), false);
+}
+
+async function saveSession(username) { await storeSet('session', username, false); }
+async function clearSession() { await storeDelete('session', false); }
+async function restoreSession() {
+  try {
+    const res = await storeGet('session', false);
+    if (!res || !res.value) return false;
+    const acc = accounts.find(a => a.username === res.value);
+    if (!acc) return false;
+    currentUser = acc;
+    await Promise.all([loadNotifications(), loadFiles(), loadReadIds(acc.username)]);
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    initApp();
+    return true;
+  } catch (e) { return false; }
+}
+
+// Khởi động: tải dữ liệu đã lưu + thử khôi phục phiên đăng nhập
+(async function bootstrap() {
+  await loadAccounts();
+  await restoreSession();
+})();
+
+// ══════════════════════════════
+// LOGIN / LOGOUT
+// ══════════════════════════════
+async function doLogin() {
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value.trim();
+  await loadAccounts(); // luôn dùng dữ liệu mới nhất trước khi kiểm tra
+  const acc = accounts.find(a => a.username === u && a.password === p);
+  if (!acc) {
+    document.getElementById('login-error').classList.add('show');
+    return;
+  }
+  document.getElementById('login-error').classList.remove('show');
+  currentUser = acc;
+  await Promise.all([loadNotifications(), loadFiles(), loadReadIds(acc.username)]);
+  await saveSession(acc.username);
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  initApp();
+}
+
+document.getElementById('inp-pass').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('inp-user').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+async function doLogout() {
+  await clearSession();
+  currentUser = null;
+  currentTab  = 'home';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('inp-user').value = '';
+  document.getElementById('inp-pass').value = '';
+  closeSidebar();
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+function initApp() {
+  document.getElementById('sb-username').textContent = currentUser.username;
+  document.getElementById('sb-role').textContent = currentUser.role === 'admin' ? '★ Admin' : 'Member';
+  document.getElementById('sb-role').className = 'sidebar-user-role ' + currentUser.role;
+  document.getElementById('sb-footer-name').textContent = currentUser.username;
+  document.getElementById('welcome-name').textContent = currentUser.username;
+
+  renderSidebar();
+  switchTab('home');
+  renderNotifList();
+  updateBadge();
+}
+
+// ══════════════════════════════
+// SIDEBAR
+// ══════════════════════════════
+function renderSidebar() {
+  const nav = document.getElementById('sidebar-nav');
+  const isAdmin = currentUser.role === 'admin';
+  nav.innerHTML = `
+    <div class="sidebar-link ${currentTab==='home'?'active':''}" onclick="switchTab('home');closeSidebar();">
+      <span class="icon">🏠</span> Home
+    </div>
+    <div class="sidebar-link ${currentTab==='download'?'active':''}" onclick="switchTab('download');closeSidebar();">
+      <span class="icon">📁</span> Download File
+    </div>
+    <div class="sidebar-link ${currentTab==='info'?'active':''}" onclick="switchTab('info');closeSidebar();">
+      <span class="icon">ℹ️</span> Info
+    </div>
+    ${isAdmin ? `
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Admin</div>
+    <div class="sidebar-link ${currentTab==='admin'?'active':''}" onclick="switchTab('admin');closeSidebar();">
+      <span class="icon">🛡️</span> Admin Panel
+    </div>` : ''}
+  `;
+}
+
+// ══════════════════════════════
+// TABS
+// ══════════════════════════════
+function switchTab(name) {
+  currentTab = name;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  const panel = document.getElementById('tab-' + name);
+  if (panel) panel.classList.add('active');
+  renderSidebar();
+  if (name === 'home') { renderNotifList(); updateBadge(); }
+  if (name === 'download') { renderFileList(); }
+  if (name === 'admin') { renderMemberTable(); renderSentList(); }
+}
+
+// ══════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════
+async function sendNotification() {
+  const title = document.getElementById('notif-title-inp').value.trim();
+  const msg   = document.getElementById('notif-msg-inp').value.trim();
+  if (!title || !msg) { showToast('⚠️ Vui lòng nhập đủ tiêu đề và nội dung!'); return; }
+
+  const notif = { id: Date.now(), title, msg, time: new Date().toLocaleString('vi-VN') };
+  notifications.unshift(notif);
+  await saveNotifications();
+  document.getElementById('notif-title-inp').value = '';
+  document.getElementById('notif-msg-inp').value   = '';
+
+  renderSentList();
+  updateBadge();
+  showToast('✅ Đã gửi thông báo đến tất cả member!');
+}
+
+function renderNotifList() {
+  const el = document.getElementById('notif-list');
+  if (notifications.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="emoji">📭</div><p>Chưa có thông báo nào.</p></div>`;
+    return;
+  }
+  el.innerHTML = notifications.map(n => {
+    const isUnread = !readIds.has(n.id);
+    return `<div class="notif-card ${isUnread?'unread':''}" onclick="markRead(${n.id})">
+      <div class="notif-dot ${isUnread?'':'read'}"></div>
+      <div class="notif-body">
+        <div class="notif-title">${escHtml(n.title)}</div>
+        <div class="notif-msg">${escHtml(n.msg)}</div>
+        <div class="notif-meta">🛡️ Admin · ${n.time}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markRead(id) {
+  readIds.add(id);
+  saveReadIds();
+  renderNotifList();
+  updateBadge();
+}
+
+function updateBadge() {
+  const unread = notifications.filter(n => !readIds.has(n.id)).length;
+  const badge  = document.getElementById('notif-badge');
+  if (unread > 0) { badge.textContent = unread; badge.classList.remove('hidden'); }
+  else { badge.classList.add('hidden'); }
+}
+
+function renderSentList() {
+  const el = document.getElementById('sent-list');
+  if (notifications.length === 0) {
+    el.innerHTML = `<div style="font-size:11px;color:var(--muted);text-align:center;padding:10px;">Chưa có thông báo nào được gửi.</div>`;
+    return;
+  }
+  el.innerHTML = notifications.map(n =>
+    `<div class="notif-sent-item">
+      <div class="t">${escHtml(n.title)}</div>
+      <div class="m">${escHtml(n.msg)}</div>
+      <div class="ts">📅 ${n.time}</div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════════
+// DOWNLOAD FILE
+// ══════════════════════════════
+function openFileModal() {
+  document.getElementById('file-name-inp').value = '';
+  document.getElementById('file-desc-inp').value = '';
+  document.getElementById('file-link-inp').value = '';
+  anonMode = false;
+  updateAnonBtn();
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeFileModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function toggleAnon() {
+  anonMode = !anonMode;
+  updateAnonBtn();
+}
+function updateAnonBtn() {
+  const btn  = document.getElementById('anon-toggle-btn');
+  const pill = document.getElementById('anon-pill');
+  btn.classList.toggle('active', anonMode);
+  pill.textContent = anonMode ? 'Có' : 'Không';
+}
+
+async function confirmAddFile() {
+  const name = document.getElementById('file-name-inp').value.trim();
+  const desc = document.getElementById('file-desc-inp').value.trim();
+  const link = document.getElementById('file-link-inp').value.trim();
+
+  if (!name || !link) { showToast('⚠️ Vui lòng nhập tên file và link file!'); return; }
+
+  const file = {
+    id: Date.now(),
+    name, desc, link,
+    anonymous: anonMode,
+    uploader: currentUser.username,
+    date: new Date().toLocaleString('vi-VN'),
+  };
+  files.unshift(file);
+  await saveFiles();
+  closeFileModal();
+  renderFileList();
+  showToast('✅ Đã thêm file vào kho!');
+}
+
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  if (files.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="emoji">📁</div><p>Chưa có file nào được chia sẻ.</p></div>`;
+    return;
+  }
+  const isAdmin = currentUser.role === 'admin';
+  el.innerHTML = files.map(f => `
+    <div class="file-card" id="file-card-${f.id}">
+      <div class="file-icon">📄</div>
+      <div class="file-body">
+        <div class="file-name">${escHtml(f.name)}</div>
+        ${f.desc ? `<div class="file-desc">${escHtml(f.desc)}</div>` : ''}
+        <div class="file-meta">
+          <span>👤 ${f.anonymous ? 'Ẩn danh' : escHtml(f.uploader)}</span>
+          <span>📅 ${f.date}</span>
+        </div>
+      </div>
+      <div class="file-actions">
+        <a class="file-open-btn" href="${escAttr(f.link)}" target="_blank" rel="noopener noreferrer">Mở Link</a>
+        ${isAdmin ? `<button class="file-del-btn" onclick="deleteFile(${f.id})">Xóa File</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function deleteFile(id) {
+  if (currentUser.role !== 'admin') return;
+  files = files.filter(f => f.id !== id);
+  await saveFiles();
+  renderFileList();
+  showToast('🗑️ Đã xóa file khỏi kho!');
+}
+
+// ══════════════════════════════
+// MEMBER TABLE / GRANT & REVOKE ADMIN
+// ══════════════════════════════
+function renderMemberTable() {
+  const tbody = document.getElementById('member-tbody');
+  const wrap  = document.querySelector('.table-wrap');
+  const others = accounts.filter(a => a.id !== currentUser.id);
+
+  if (others.length === 0) {
+    wrap.style.display = 'none';
+    if (!document.getElementById('member-empty')) {
+      const empty = document.createElement('div');
+      empty.id = 'member-empty';
+      empty.className = 'empty-state';
+      empty.innerHTML = `<div class="emoji">👤</div><p>Chưa có thành viên nào khác trong hệ thống.</p>`;
+      wrap.parentNode.insertBefore(empty, wrap);
+    }
+    return;
+  }
+  const existingEmpty = document.getElementById('member-empty');
+  if (existingEmpty) existingEmpty.remove();
+  wrap.style.display = 'block';
+
+  tbody.innerHTML = others.map((a, i) => `
+    <tr>
+      <td style="color:var(--muted)">${i+1}</td>
+      <td style="font-weight:600">${escHtml(a.username)}</td>
+      <td style="color:var(--muted)">${a.joinDate}</td>
+      <td><span class="role-badge ${a.role}" id="role-badge-${a.id}">${a.role==='admin'?'★ Admin':'Member'}</span></td>
+      <td>
+        <div class="action-cell">
+          ${a.role === 'admin'
+            ? `<button class="btn-outline revoke" onclick="revokeAdmin(${a.id})" id="revoke-btn-${a.id}">Xóa quyền</button>`
+            : `<button class="btn-outline" onclick="grantAdmin(${a.id})" id="grant-btn-${a.id}">Cấp Admin</button>`}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+async function grantAdmin(id) {
+  const acc = accounts.find(a => a.id === id);
+  if (!acc || acc.role === 'admin') return;
+  acc.role = 'admin';
+  await saveAccounts();
+  renderMemberTable();
+  showToast(`✅ Đã cấp quyền Admin cho ${acc.username}!`);
+}
+
+async function revokeAdmin(id) {
+  const acc = accounts.find(a => a.id === id);
+  if (!acc || acc.role !== 'admin') return;
+  acc.role = 'member';
+  await saveAccounts();
+  renderMemberTable();
+  showToast(`🚫 Đã xóa quyền Admin của ${acc.username}!`);
+}
+
+// ══════════════════════════════
+// SIDEBAR TOGGLE
+// ══════════════════════════════
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('overlay');
+  const hb = document.getElementById('hamburger');
+  const open = sb.classList.toggle('open');
+  ov.classList.toggle('open', open);
+  hb.classList.toggle('active', open);
+  document.body.style.overflow = open ? 'hidden' : '';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ══════════════════════════════
+// UTILS
+// ══════════════════════════════
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function escAttr(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
